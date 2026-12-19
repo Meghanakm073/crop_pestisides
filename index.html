@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CropGuard Pesticide Advisor</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <span class="brand">CropGuard</span>
+    <nav>
+      <a href="#advisor">Advisor</a><a href="#analysis">Fuzzy analysis</a><a href="#records">Field records</a><a href="#sources">Sources</a>
+    </nav>
+  </div>
+  <div class="hero">
+    <h1>Does your crop <em>really</em> need pesticide?</h1>
+    <p>Fuzzy logic decision support that weighs pest count, crop damage and weather.</p>
+  </div>
+</header>
+
+<main>
+<div class="view" id="advisor">
+  <h2>1. Crop and pest</h2>
+  <div class="crop-grid" id="cropGrid"></div>
+  <div class="pest-list" id="pestList"></div>
+  <details>
+    <summary>Add your own pest or disease to this crop</summary>
+    <form id="addForm" class="row">
+      <label>Name<input id="newName" required maxlength="40"></label>
+      <label>Type<select id="newType"><option value="sucking">Sucking insect</option><option value="chewing">Chewing insect</option><option value="fungal">Fungal disease</option></select></label>
+      <label>Counting unit<input id="newUnit" required maxlength="40" placeholder="larvae per plant"></label>
+      <label>Threshold (ETL)<input type="number" id="newEtl" required min="0.1" step="any"></label>
+      <button class="btn">Add pest</button>
+    </form>
+  </details>
+
+  <h2>2. Weather</h2>
+  <form class="weather" id="weatherForm">
+    <input id="city" placeholder="Type your town or district" aria-label="Town or district">
+    <button class="btn">Get live weather</button>
+    <span id="weatherMsg" role="status">Or set the sliders by hand.</span>
+  </form>
+
+  <h2>3. Field readings and decision</h2>
+  <div class="advisor">
+    <form class="panel" id="form">
+      <label><span id="countLabel"></span><input type="number" id="count" min="0" step="any"></label>
+      <label>Threshold (ETL) <small id="source"></small><input type="number" id="etl" min="0.1" step="any"></label>
+      <label>Plants affected <output id="oDamage"></output><input type="range" id="damage" min="0" max="100" value="15"></label>
+      <label>Temperature <output id="oTemp"></output><input type="range" id="temp" min="0" max="50" value="28"></label>
+      <label>Air humidity <output id="oHumidity"></output><input type="range" id="humidity" min="0" max="100" value="75"></label>
+      <label>Wind speed <output id="oWind"></output><input type="range" id="wind" min="0" max="60" value="6"></label>
+      <label class="check"><input type="checkbox" id="rain"> Rain expected in the next 6 hours</label>
+      <label class="check"><input type="checkbox" id="friends"> Many friendly insects seen (ladybird beetles, spiders)</label>
+    </form>
+    <div class="result" aria-live="polite">
+      <div class="result-head"><span id="rName"></span><span class="badge" id="rBadge"></span></div>
+      <div class="gauge" id="gauge"><div><strong id="rScore"></strong><small>action score</small></div></div>
+      <div class="stats">
+        <div><b id="rRatio"></b><span>of threshold</span></div>
+        <div><b id="rWeather"></b><span>weather risk</span></div>
+        <div><b id="rWindow"></b><span>spray window</span></div>
+      </div>
+      <ul id="rActions"></ul>
+      <button type="button" class="btn" id="save">Save to field records</button>
+      <p id="saveMsg" role="status"></p>
+    </div>
+  </div>
+
+  <h2>4. Spray quantity</h2>
+  <div class="panel">
+    <div class="row" id="calc">
+      <label>Label dose per acre (ml or g)<input type="number" id="dose" min="0" step="any" placeholder="From the label"></label>
+      <label>Area (acres)<input type="number" id="area" min="0.1" step="any" value="1"></label>
+      <label>Water per acre (L)<input type="number" id="water" min="1" value="200"></label>
+      <label>Sprayer tank (L)<input type="number" id="tank" min="1" value="16"></label>
+    </div>
+    <p class="answer" id="mix"></p>
+    <p class="note">Wear gloves, mask and full clothing. Do not spray against the wind. Follow the waiting period on the label. Kisan Call Centre: 1800-180-1551.</p>
+  </div>
+</div>
+
+<div class="view" id="analysis" hidden>
+  <h2>Fuzzy analysis</h2>
+  <p class="note">These graphs follow the readings on the Advisor tab. The dashed line marks the current value.</p>
+  <div class="charts">
+    <figure><figcaption>Pest level (% of threshold)</figcaption><div id="cRatio"></div></figure>
+    <figure><figcaption>Plants affected (%)</figcaption><div id="cDamage"></div></figure>
+    <figure><figcaption>Weather risk (%)</figcaption><div id="cWeather"></div></figure>
+    <figure><figcaption>Output: action score</figcaption><div id="cOutput"></div></figure>
+  </div>
+  <h3>Rules firing now</h3>
+  <div class="scroll"><table id="rules"></table></div>
+</div>
+
+<div class="view" id="records" hidden>
+  <h2>Field records</h2>
+  <div class="counts" id="counts"></div>
+  <div class="panel"><h3>Action score trend (oldest to newest)</h3><div id="trend"></div></div>
+  <div class="scroll"><table id="history"></table></div>
+  <p><button class="btn" id="export">Download CSV</button> <button class="btn" id="clear">Delete all records</button></p>
+</div>
+
+<div class="view" id="sources" hidden>
+  <h2>Threshold sources</h2>
+  <ul>
+    <li><a href="https://www.niphm.gov.in/IPMPackages/Rice.pdf">NIPHM IPM package: Rice</a></li>
+    <li><a href="https://www.niphm.gov.in/IPMPackages/Maize.pdf">NIPHM IPM package: Maize</a></li>
+    <li><a href="https://niphm.gov.in/IPMPackages/Cotton.pdf">NIPHM IPM package: Cotton</a></li>
+    <li><a href="https://niphm.gov.in/IPMPackages/Groundnut.pdf">NIPHM IPM package: Groundnut</a></li>
+    <li><a href="https://agri-horti.assam.gov.in/sites/default/files/swf_utility_folder/departments/diragri_medhassu_in_oid_4/portlet/level_2/14%28A%29.6.pdf">Assam agriculture department ETL list: Wheat, Potato</a></li>
+  </ul>
+  <p>Weather data: <a href="https://open-meteo.com/">Open-Meteo</a>. Thresholds marked "sample value" have no source and need checking.</p>
+</div>
+</main>
+
+<footer>Decision support for a student project. Confirm the pest and treatment with your local Krishi Vigyan Kendra before spraying.</footer>
+<script src="js/fuzzy.js"></script>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
