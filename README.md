@@ -21,3 +21,8 @@ Friendly insects lower the score; rain or wind delays spraying.
 Records and added pests are saved in your browser (localStorage).
 Live weather uses Open-Meteo and needs internet.
 Thresholds without a source are sample values. Verify them.
+
+## Contributors
+Meghana K M
+Thanushree K P
+
